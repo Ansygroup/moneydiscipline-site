@@ -84,6 +84,7 @@ open('out/feed.xml','w').write(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link><description>Practical writing about budgeting, debt and money habits.</description><language>en</language>{ent}</channel></rss>""")
 urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact",f"{SITE}/privacy"]+[f"{SITE}/{p['slug']}" for p in posts]
 open('out/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>2026-12-05</lastmod></url>\n" for u in urls)+"</urlset>\n")
+open('out/ads.txt','w').write("google.com, pub-4665838048081250, DIRECT, f08c47fec0942fa0\n")
 open('out/robots.txt','w').write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nfigure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
 *{box-sizing:border-box}
