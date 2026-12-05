@@ -2,7 +2,10 @@ import json,html,re,os,datetime
 SITE="https://moneydiscipline.pages.dev"   # replaced once the project name is fixed
 NAME="Money Discipline"
 posts=json.load(open('posts.json'))
+import os as _os, shutil as _sh
+IMAGES=json.load(open('images.json')) if _os.path.exists('images.json') else {}
 os.makedirs('out',exist_ok=True)
+if _os.path.isdir('assets'): _sh.copytree('assets','out/assets',dirs_exist_ok=True)
 def page(title,desc,body,canonical,extra_head=""):
     return f"""<!doctype html>
 <html lang="en">
@@ -29,10 +32,14 @@ def page(title,desc,body,canonical,extra_head=""):
 """
 for p in posts:
     body=open(f"content/{p['slug']}.html").read()
+    img=IMAGES.get(p['slug'])
+    fig=""
+    if img:
+        fig=f'<figure class="hero"><img src="/assets/{img["file"]}" alt="{html.escape(img["alt"])}" width="1200" height="630" loading="eager">\n<figcaption>{html.escape(img["credit"])} <a href="{img["credit_url"]}" target="_blank" rel="noopener nofollow">Pexels</a></figcaption></figure>\n'
     art=f"""<article>
 <h1>{html.escape(p['title'])}</h1>
 <p class="meta"><time datetime="{p['date']}">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time> · {p['words']} words</p>
-{body}
+{fig}{body}
 </article>"""
     canonical=f"{SITE}/{p['slug']}"
     ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":p['date'],"description":p['desc'],"author":{"@type":"Organization","name":NAME}})
@@ -55,7 +62,7 @@ open('out/feed.xml','w').write(f"""<?xml version="1.0" encoding="UTF-8"?>
 urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact"]+[f"{SITE}/{p['slug']}" for p in posts]
 open('out/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>2026-12-05</lastmod></url>\n" for u in urls)+"</urlset>\n")
 open('out/robots.txt','w').write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-open('out/style.css','w').write(""":root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
+open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nfigure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
 .site{max-width:760px;margin:0 auto;padding:0 20px}
