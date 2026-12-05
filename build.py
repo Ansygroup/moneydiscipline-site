@@ -50,7 +50,7 @@ open('out/archive.html','w').write(page("Archive · "+NAME,"Every article on "+N
 open('out/about.html','w').write(page("About · "+NAME,"What this site is and how it is written.",f"""<h1>About</h1>
 <p>Money Discipline is a small independent publication about money habits: budgeting, debt, saving and the everyday decisions that decide whether a month ends in surplus or in a quiet panic.</p>
 <p>Every article is written to be checked. Where a number is quoted, it comes from a named source with a link and the date it was read. Where a figure is a forecast, the range is given. Where something is unknown, the article says so instead of guessing.</p>
-<p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about.html"))
+<p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about"))
 open('out/privacy.html','w').write(page("Privacy Policy · "+NAME,"What data this site collects, how cookies and Google advertising work here, and how to opt out.",f"""<h1>Privacy Policy</h1>
 <p class="lede">This page explains what happens to data when you visit {NAME}. Last updated 5 December 2026.</p>
 <h2>Who we are</h2>
@@ -77,7 +77,7 @@ open('out/contact.html','w').write(page("Contact · "+NAME,"How to reach the edi
 <p>Corrections are welcome and get priority. If a number, a date or a source is wrong, say which article and which sentence, and it will be checked and fixed.</p>
 <p>Email: <a href="mailto:stashcamp@gmail.com">stashcamp@gmail.com</a></p>
 <p>We do not accept guest posts, paid links or sponsored content.</p>
-<p>How we handle data, cookies and advertising is set out in our <a href="/privacy">privacy policy</a>.</p>""",SITE+"/contact.html"))
+<p>How we handle data, cookies and advertising is set out in our <a href="/privacy">privacy policy</a>.</p>""",SITE+"/contact"))
 now=datetime.datetime(2026,12,5,12,0,0).strftime('%a, %d %b %Y %H:%M:%S +0000')
 ent="".join(f"<item><title>{html.escape(p['title'])}</title><link>{SITE}/{p['slug']}</link><guid>{SITE}/{p['slug']}</guid><description>{html.escape(p['desc'])}</description><pubDate>{now}</pubDate></item>" for p in posts)
 open('out/feed.xml','w').write(f"""<?xml version="1.0" encoding="UTF-8"?>
