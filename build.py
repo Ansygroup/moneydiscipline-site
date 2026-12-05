@@ -14,6 +14,7 @@ def page(title,desc,body,canonical,extra_head=""):
 <link rel="canonical" href="{canonical}">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/rss+xml" title="{NAME}" href="/feed.xml">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4665838048081250" crossorigin="anonymous"></script>
 {extra_head}</head>
 <body>
 <header class="site"><a class="brand" href="/">{NAME}</a>
