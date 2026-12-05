@@ -45,7 +45,7 @@ open('out/about.html','w').write(page("About · "+NAME,"What this site is and ho
 <p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about.html"))
 open('out/contact.html','w').write(page("Contact · "+NAME,"How to reach the editor.",f"""<h1>Contact</h1>
 <p>Corrections are welcome and get priority. If a number, a date or a source is wrong, say which article and which sentence, and it will be checked and fixed.</p>
-<p>Email: <a href="mailto:stashcamp@gmail.com">editor@moneydiscipline.us.ci</a></p>
+<p>Email: <a href="mailto:stashcamp@gmail.com">stashcamp@gmail.com</a></p>
 <p>We do not accept guest posts, paid links or sponsored content.</p>""",SITE+"/contact.html"))
 now=datetime.datetime(2026,12,5,12,0,0).strftime('%a, %d %b %Y %H:%M:%S +0000')
 ent="".join(f"<item><title>{html.escape(p['title'])}</title><link>{SITE}/{p['slug']}</link><guid>{SITE}/{p['slug']}</guid><description>{html.escape(p['desc'])}</description><pubDate>{now}</pubDate></item>" for p in posts)
