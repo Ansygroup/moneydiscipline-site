@@ -26,7 +26,7 @@ def page(title,desc,body,canonical,extra_head=""):
 {body}
 </main>
 <footer class="site"><p>{NAME} publishes practical writing about money habits, budgeting and debt. Educational content only, not personal financial advice.</p>
-<p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p></footer>
+<p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p></footer>
 </body>
 </html>
 """
@@ -51,15 +51,38 @@ open('out/about.html','w').write(page("About · "+NAME,"What this site is and ho
 <p>Money Discipline is a small independent publication about money habits: budgeting, debt, saving and the everyday decisions that decide whether a month ends in surplus or in a quiet panic.</p>
 <p>Every article is written to be checked. Where a number is quoted, it comes from a named source with a link and the date it was read. Where a figure is a forecast, the range is given. Where something is unknown, the article says so instead of guessing.</p>
 <p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about.html"))
+open('out/privacy.html','w').write(page("Privacy Policy · "+NAME,"What data this site collects, how cookies and Google advertising work here, and how to opt out.",f"""<h1>Privacy Policy</h1>
+<p class="lede">This page explains what happens to data when you visit {NAME}. Last updated 5 December 2026.</p>
+<h2>Who we are</h2>
+<p>{NAME} is an independent publisher of educational articles about money habits, budgeting and debt. You can reach us through the <a href="/contact">contact page</a>. This policy covers this website only.</p>
+<h2>What we collect ourselves</h2>
+<p>We do not run a newsletter, we do not have a login, and we do not use an analytics product. We do not ask you for your name, address or financial details, and we do not store any of those on the site. If you email us, we receive what you choose to write, and we keep it only as long as needed to answer you.</p>
+<h2>Cookies</h2>
+<p>A cookie is a small text file a site stores in your browser. This site sets no cookies of its own. Cookies may be set by the advertising services described below once ads are served, and by our hosting provider for security and load-balancing purposes. You can block or delete cookies in your browser settings; the articles remain readable if you do.</p>
+<h2>Google advertising</h2>
+<p>This site is set up to display advertising through Google AdSense. When ads are served, Google and its partners may use cookies, including the DoubleClick cookie, to serve ads based on your prior visits to this and other websites. Google may also collect data about your device, browser and approximate location for ad delivery, measurement and fraud prevention. We do not control those cookies and we do not receive the personal data behind them; we see only aggregate reports such as page views and estimated earnings.</p>
+<p>Google's own explanation of how it uses information from sites that use its services is at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener nofollow">policies.google.com/technologies/partner-sites</a>.</p>
+<h2>Your advertising choices</h2>
+<p>You can turn off personalised advertising from Google at <a href="https://adssettings.google.com" target="_blank" rel="noopener nofollow">adssettings.google.com</a>. You can opt out of personalised ads from many other companies at <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener nofollow">aboutads.info/choices</a> or <a href="https://www.youronlinechoices.com" target="_blank" rel="noopener nofollow">youronlinechoices.com</a>. If you are in the European Economic Area, the United Kingdom or Switzerland, a consent message is shown before personalised ads are used, and you can change that choice at any time from the same message.</p>
+<h2>Hosting and server logs</h2>
+<p>The site is served by Cloudflare Pages. Like any web host, Cloudflare processes technical request data such as your IP address, the page requested and your browser type in order to deliver the page and protect the service from abuse. That data is held by Cloudflare under its own privacy terms, not by us.</p>
+<h2>External links and images</h2>
+<p>Articles link to outside sources such as government statistics offices, and cover photographs are credited to their photographers on Pexels. When you follow an external link you leave this site and the destination's own privacy policy applies. Photographs are stored on this site; they are not loaded from a third-party server while you read.</p>
+<h2>Children</h2>
+<p>This site is written for adults managing their own money and is not directed at children under 13. We do not knowingly collect information from children.</p>
+<h2>Your rights and changes</h2>
+<p>Depending on where you live you may have the right to ask what personal data is held about you, or to have it deleted. Because we hold no accounts and no analytics profiles, in most cases there is nothing for us to return, but you are welcome to ask through the <a href="/contact">contact page</a>. If this policy changes, the date at the top of this page changes with it.</p>""",SITE+"/privacy"))
+
 open('out/contact.html','w').write(page("Contact · "+NAME,"How to reach the editor.",f"""<h1>Contact</h1>
 <p>Corrections are welcome and get priority. If a number, a date or a source is wrong, say which article and which sentence, and it will be checked and fixed.</p>
 <p>Email: <a href="mailto:stashcamp@gmail.com">stashcamp@gmail.com</a></p>
-<p>We do not accept guest posts, paid links or sponsored content.</p>""",SITE+"/contact.html"))
+<p>We do not accept guest posts, paid links or sponsored content.</p>
+<p>How we handle data, cookies and advertising is set out in our <a href="/privacy">privacy policy</a>.</p>""",SITE+"/contact.html"))
 now=datetime.datetime(2026,12,5,12,0,0).strftime('%a, %d %b %Y %H:%M:%S +0000')
 ent="".join(f"<item><title>{html.escape(p['title'])}</title><link>{SITE}/{p['slug']}</link><guid>{SITE}/{p['slug']}</guid><description>{html.escape(p['desc'])}</description><pubDate>{now}</pubDate></item>" for p in posts)
 open('out/feed.xml','w').write(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link><description>Practical writing about budgeting, debt and money habits.</description><language>en</language>{ent}</channel></rss>""")
-urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact"]+[f"{SITE}/{p['slug']}" for p in posts]
+urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact",f"{SITE}/privacy"]+[f"{SITE}/{p['slug']}" for p in posts]
 open('out/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>2026-12-05</lastmod></url>\n" for u in urls)+"</urlset>\n")
 open('out/robots.txt','w').write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nfigure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
