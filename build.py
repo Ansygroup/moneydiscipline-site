@@ -26,12 +26,15 @@ def page(title,desc,body,canonical,extra_head=""):
 {body}
 </main>
 <footer class="site"><p>{NAME} publishes practical writing about money habits, budgeting and debt. Educational content only, not personal financial advice.</p>
-<p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/privacy">Privacy</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p></footer>
+<p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/editorial">Editorial standards</a> · <a href="/privacy">Privacy</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p></footer>
 </body>
 </html>
 """
-for p in posts:
+for _i,p in enumerate(posts):
     body=open(f"content/{p['slug']}.html").read()
+    _n=len(posts)
+    _rel=[posts[(_i+k)%_n] for k in (1,3,5)]
+    rel='<nav class="related"><h2>Related reading</h2><ul>'+''.join(f'<li><a href="/{q["slug"]}">{html.escape(q["title"])}</a></li>' for q in _rel)+'</ul></nav>\n'
     img=IMAGES.get(p['slug'])
     fig=""
     if img:
@@ -40,17 +43,32 @@ for p in posts:
 <h1>{html.escape(p['title'])}</h1>
 <p class="meta"><time datetime="{p['date']}">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time> · {p['words']} words</p>
 {fig}{body}
-</article>"""
+{rel}</article>"""
     canonical=f"{SITE}/{p['slug']}"
     ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":p['date'],"description":p['desc'],"author":{"@type":"Organization","name":NAME}})
     open(f"out/{p['slug']}.html","w").write(page(p['title'],p['desc'],art,canonical,f'<script type="application/ld+json">{ld}</script>\n'))
 items="\n".join(f"<li><h2><a href=\"/{p['slug']}\">{html.escape(p['title'])}</a></h2><p>{html.escape(p['desc'])}</p><p class=\"meta\"><time datetime=\"{p['date']}\">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time></p></li>" for p in posts)
 open('out/index.html','w').write(page(NAME,"Practical writing about budgeting, debt and money habits.",f"<h1>Money, handled calmly</h1>\n<p class=\"lede\">Long-form, sourced guides about budgeting, debt and everyday money decisions. No hype, no affiliate links, no advice you cannot check.</p>\n<ul class=\"posts\">\n{items}\n</ul>",SITE+"/"))
-open('out/archive.html','w').write(page("Archive · "+NAME,"Every article on "+NAME,f"<h1>Archive</h1>\n<ul class=\"posts\">\n{items}\n</ul>",SITE+"/archive.html"))
+open('out/archive.html','w').write(page("Archive · "+NAME,"Every article on "+NAME,f"<h1>Archive</h1>\n<ul class=\"posts\">\n{items}\n</ul>",SITE+"/archive"))
 open('out/about.html','w').write(page("About · "+NAME,"What this site is and how it is written.",f"""<h1>About</h1>
 <p>Money Discipline is a small independent publication about money habits: budgeting, debt, saving and the everyday decisions that decide whether a month ends in surplus or in a quiet panic.</p>
 <p>Every article is written to be checked. Where a number is quoted, it comes from a named source with a link and the date it was read. Where a figure is a forecast, the range is given. Where something is unknown, the article says so instead of guessing.</p>
 <p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about"))
+open('out/editorial.html','w').write(page("Editorial standards \u00b7 "+NAME,"How these articles are researched, sourced, dated and corrected.",f"""<h1>Editorial standards</h1>
+<p class="lede">What you can expect from every article on {NAME}, and how to challenge one.</p>
+<h2>Sources are named and dated</h2>
+<p>Every figure in an article comes from a published source that is linked in the text, with the release date or the date it was checked. The sources used most often are the Bureau of Labor Statistics, the Federal Reserve, the FDIC, the USDA and the CFPB. If a number cannot be traced to one of those, it is not stated as a fact.</p>
+<h2>Nothing is invented to fill a gap</h2>
+<p>Where the data does not exist, the article says so instead of estimating. Where an explanation is the writer's judgement rather than a published finding, it is written as a judgement.</p>
+<h2>No affiliate links, no sponsored posts</h2>
+<p>No link on this site earns a commission, and no company pays for coverage or placement. If that ever changes, the change will be disclosed on the page where it applies before anything else.</p>
+<h2>Written for a reader, not for a keyword</h2>
+<p>Articles are long because the subject needs the space, not to hit a word target. Each one opens with what the question actually is and closes with what to do next.</p>
+<h2>Corrections</h2>
+<p>If a figure, a date or a source is wrong, tell us through the <a href="/contact">contact page</a> and it gets checked and fixed, with the date of the correction noted on the article. Corrections take priority over new writing.</p>
+<h2>Advertising</h2>
+<p>The site is set up to show Google AdSense advertising. Advertisers have no influence over what is written here, and advertising is never mixed into the text. How data and cookies are handled is set out in the <a href="/privacy">privacy policy</a>.</p>""",SITE+"/editorial"))
+
 open('out/privacy.html','w').write(page("Privacy Policy · "+NAME,"What data this site collects, how cookies and Google advertising work here, and how to opt out.",f"""<h1>Privacy Policy</h1>
 <p class="lede">This page explains what happens to data when you visit {NAME}. Last updated 5 December 2026.</p>
 <h2>Who we are</h2>
@@ -82,11 +100,12 @@ now=datetime.datetime(2026,12,5,12,0,0).strftime('%a, %d %b %Y %H:%M:%S +0000')
 ent="".join(f"<item><title>{html.escape(p['title'])}</title><link>{SITE}/{p['slug']}</link><guid>{SITE}/{p['slug']}</guid><description>{html.escape(p['desc'])}</description><pubDate>{now}</pubDate></item>" for p in posts)
 open('out/feed.xml','w').write(f"""<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel><title>{NAME}</title><link>{SITE}/</link><description>Practical writing about budgeting, debt and money habits.</description><language>en</language>{ent}</channel></rss>""")
-urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact",f"{SITE}/privacy"]+[f"{SITE}/{p['slug']}" for p in posts]
+urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact",f"{SITE}/privacy",f"{SITE}/editorial"]+[f"{SITE}/{p['slug']}" for p in posts]
 open('out/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>2026-12-05</lastmod></url>\n" for u in urls)+"</urlset>\n")
 open('out/ads.txt','w').write("google.com, pub-4665838048081250, DIRECT, f08c47fec0942fa0\n")
 open('out/robots.txt','w').write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nfigure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
+open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nnav.related{margin:2em 0 0;border-top:1px solid #e3e6ec;padding-top:1em}nav.related h2{font-size:1.05em;margin:0 0 .5em}nav.related ul{list-style:none;padding:0;margin:0}nav.related li{margin:.35em 0}
+figure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
 .site{max-width:760px;margin:0 auto;padding:0 20px}
