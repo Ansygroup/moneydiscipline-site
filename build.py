@@ -25,7 +25,7 @@ def page(title,desc,body,canonical,extra_head=""):
 <main>
 {body}
 </main>
-<footer class="site"><p>{NAME} publishes practical writing about money habits, budgeting and debt. Educational content only, not personal financial advice.</p>
+<footer class="site"><p>{NAME} publishes practical writing about money habits, budgeting and debt. Educational content only, not personal financial advice, and no result is promised.</p>
 <p><a href="/about">About</a> · <a href="/contact">Contact</a> · <a href="/editorial">Editorial standards</a> · <a href="/privacy">Privacy</a> · <a href="/feed.xml">RSS</a> · <a href="/sitemap.xml">Sitemap</a></p></footer>
 </body>
 </html>
@@ -39,21 +39,27 @@ for _i,p in enumerate(posts):
     fig=""
     if img:
         fig=f'<figure class="hero"><img src="/assets/{img["file"]}" alt="{html.escape(img["alt"])}" width="1200" height="630" loading="eager">\n<figcaption>{html.escape(img["credit"])} <a href="{img["credit_url"]}" target="_blank" rel="noopener nofollow">Pexels</a></figcaption></figure>\n'
+    _seen=[];_src=[]
+    for _u,_t in re.findall(r'<a [^>]*href="(http[^"]+)"[^>]*>(.*?)</a>',body,re.S):
+        if _u not in _seen:
+            _seen.append(_u);_src.append(f'<a href="{_u}" target="_blank" rel="noopener nofollow">{re.sub("<[^>]+>","",_t)}</a>')
+    srcline='<p class="sources"><strong>Sources:</strong> '+'; '.join(_src)+'. Each is also linked where it is used in the text.</p>\n<p class="note">General information, not personal financial advice. No result is promised.</p>\n' if _src else ''
     art=f"""<article>
 <h1>{html.escape(p['title'])}</h1>
-<p class="meta"><time datetime="{p['date']}">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time> · {p['words']} words</p>
+<p class="meta"><time datetime="{p['date']}">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time> · By <a href="/about">Mohamed Yassin</a></p>
 {fig}{body}
-{rel}</article>"""
+{srcline}{rel}</article>"""
     canonical=f"{SITE}/{p['slug']}"
-    ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":p['date'],"description":p['desc'],"author":{"@type":"Organization","name":NAME}})
+    ld=json.dumps({"@context":"https://schema.org","@type":"Article","headline":p['title'],"datePublished":p['date'],"description":p['desc'],"author":{"@type":"Person","name":"Mohamed Yassin","url":SITE+"/about"},"publisher":{"@type":"Organization","name":NAME}})
     open(f"out/{p['slug']}.html","w").write(page(p['title'],p['desc'],art,canonical,f'<script type="application/ld+json">{ld}</script>\n'))
 items="\n".join(f"<li><h2><a href=\"/{p['slug']}\">{html.escape(p['title'])}</a></h2><p>{html.escape(p['desc'])}</p><p class=\"meta\"><time datetime=\"{p['date']}\">{datetime.date.fromisoformat(p['date']).strftime('%d %B %Y')}</time></p></li>" for p in posts)
 open('out/index.html','w').write(page(NAME,"Practical writing about budgeting, debt and money habits.",f"<h1>Money, handled calmly</h1>\n<p class=\"lede\">Long-form, sourced guides about budgeting, debt and everyday money decisions. No hype, no affiliate links, no advice you cannot check.</p>\n<ul class=\"posts\">\n{items}\n</ul>",SITE+"/"))
 open('out/archive.html','w').write(page("Archive · "+NAME,"Every article on "+NAME,f"<h1>Archive</h1>\n<ul class=\"posts\">\n{items}\n</ul>",SITE+"/archive"))
 open('out/about.html','w').write(page("About · "+NAME,"What this site is and how it is written.",f"""<h1>About</h1>
-<p>Money Discipline is a small independent publication about money habits: budgeting, debt, saving and the everyday decisions that decide whether a month ends in surplus or in a quiet panic.</p>
+<p>Money Discipline is written and published by Mohamed Yassin, an independent writer. He picks each topic, reads the public sources behind it (government statistics and regulators), writes the article in his own words, and links those sources in the text and at the end of the article. He is not a financial adviser, accountant or other licensed professional.</p>
+<p>The site is a small independent publication about money habits: budgeting, debt, saving and the everyday decisions that decide whether a month ends in surplus or in a quiet panic.</p>
 <p>Every article is written to be checked. Where a number is quoted, it comes from a named source with a link and the date it was read. Where a figure is a forecast, the range is given. Where something is unknown, the article says so instead of guessing.</p>
-<p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own.</p>""",SITE+"/about"))
+<p>There are no affiliate links on this site, and no sponsored posts. Nothing here is personal financial advice: it is general education, and your circumstances are your own. For decisions about your own money, speak to a qualified professional.</p>""",SITE+"/about"))
 open('out/editorial.html','w').write(page("Editorial standards \u00b7 "+NAME,"How these articles are researched, sourced, dated and corrected.",f"""<h1>Editorial standards</h1>
 <p class="lede">What you can expect from every article on {NAME}, and how to challenge one.</p>
 <h2>Sources are named and dated</h2>
@@ -64,6 +70,10 @@ open('out/editorial.html','w').write(page("Editorial standards \u00b7 "+NAME,"Ho
 <p>No link on this site earns a commission, and no company pays for coverage or placement. If that ever changes, the change will be disclosed on the page where it applies before anything else.</p>
 <h2>Written for a reader, not for a keyword</h2>
 <p>Articles are long because the subject needs the space, not to hit a word target. Each one opens with what the question actually is and closes with what to do next.</p>
+<h2>Who writes it</h2>
+<p>Every article is written by Mohamed Yassin, who is also the publisher and is responsible for what appears here. He is not a licensed financial professional, and the articles do not claim to be professional advice.</p>
+<h2>Financial disclaimer</h2>
+<p>The content is general information, not financial, tax or legal advice. No outcome is promised. Check the figures against the linked sources and speak to a qualified professional before acting on your own situation.</p>
 <h2>Corrections</h2>
 <p>If a figure, a date or a source is wrong, tell us through the <a href="/contact">contact page</a> and it gets checked and fixed, with the date of the correction noted on the article. Corrections take priority over new writing.</p>
 <h2>Advertising</h2>
@@ -104,7 +114,7 @@ urls=[f"{SITE}/",f"{SITE}/archive",f"{SITE}/about",f"{SITE}/contact",f"{SITE}/pr
 open('out/sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+"".join(f"<url><loc>{u}</loc><lastmod>2026-12-05</lastmod></url>\n" for u in urls)+"</urlset>\n")
 open('out/ads.txt','w').write("google.com, pub-4665838048081250, DIRECT, f08c47fec0942fa0\n")
 open('out/robots.txt','w').write(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-open('out/style.css','w').write("""figure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nnav.related{margin:2em 0 0;border-top:1px solid #e3e6ec;padding-top:1em}nav.related h2{font-size:1.05em;margin:0 0 .5em}nav.related ul{list-style:none;padding:0;margin:0}nav.related li{margin:.35em 0}
+open('out/style.css','w').write("""p.sources{font-size:15px;color:var(--muted);border-top:1px solid var(--line);padding-top:1em;margin-top:2em}p.note{font-size:14px;color:var(--muted)}\nfigure.hero{margin:0 0 1.6em}\nfigure.hero img{width:100%;height:auto;border-radius:8px;display:block}\nnav.related{margin:2em 0 0;border-top:1px solid #e3e6ec;padding-top:1em}nav.related h2{font-size:1.05em;margin:0 0 .5em}nav.related ul{list-style:none;padding:0;margin:0}nav.related li{margin:.35em 0}
 figure.hero figcaption{font-size:14px;color:#5b616e;margin-top:.5em}\n:root{--ink:#16181d;--muted:#5b616e;--line:#e3e6ec;--accent:#1f5f4b}
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:#fff}
